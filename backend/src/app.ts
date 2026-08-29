@@ -16,6 +16,9 @@ import slackRouter from './modules/slack/slack.router';
 export function createApp(): express.Application {
   const app = express();
 
+  // Trust Render reverse proxy for HTTPS protocol detection & secure cookies
+  app.set('trust proxy', 1);
+
   app.use(helmet({
     contentSecurityPolicy: false,
   }));
@@ -42,7 +45,7 @@ export function createApp(): express.Application {
       cookie: {
         httpOnly: true,
         secure: env.NODE_ENV === 'production',
-        sameSite: env.NODE_ENV === 'production' ? 'strict' : 'lax',
+        sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax',
         maxAge: 7 * 24 * 60 * 60 * 1000,
       },
       name: 'reachinbox.sid',

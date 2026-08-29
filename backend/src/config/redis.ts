@@ -5,13 +5,22 @@ let redisClient: IORedis | null = null;
 
 export function getRedisClient(): IORedis {
   if (!redisClient) {
-    redisClient = new IORedis({
-      host: env.REDIS_HOST,
-      port: env.REDIS_PORT,
-      password: env.REDIS_PASSWORD,
+    const commonOpts = {
       maxRetriesPerRequest: null,
       enableReadyCheck: false,
-    });
+    };
+
+    if (env.REDIS_URL) {
+      redisClient = new IORedis(env.REDIS_URL, commonOpts);
+    } else {
+      redisClient = new IORedis({
+        host: env.REDIS_HOST,
+        port: env.REDIS_PORT,
+        password: env.REDIS_PASSWORD || undefined,
+        ...commonOpts,
+      });
+    }
+
     redisClient.on('error', (err) => {
       console.error('[Redis] Connection error:', err.message);
     });
